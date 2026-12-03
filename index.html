@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Sofia Bartolazzi — Graphic Designer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <style>
+      :root {
+        --accent: #e600c5;
+        --muted: #a7a7a7;
+        --page-gutter: clamp(1rem, 1.1vw, 2rem);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-width: 320px;
+      }
+
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        background: #fff;
+        color: #080808;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-weight: 700;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        color: inherit;
+        font: inherit;
+      }
+
+      .site-header {
+        position: fixed;
+        z-index: 5;
+        inset: 0 0 auto;
+        display: grid;
+        grid-template-columns: 1.15fr 2.1fr 1.5fr 1.7fr auto;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem var(--page-gutter);
+        font-size: clamp(.72rem, .9vw, 1rem);
+      }
+
+      .site-header a,
+      .site-header button,
+      .site-footer a {
+        width: fit-content;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+
+      .site-header a:hover,
+      .site-header button:hover,
+      .site-footer a:hover {
+        color: var(--accent);
+      }
+
+      .site-header .nav-info {
+        justify-self: center;
+      }
+
+      .site-header .nav-playground {
+        justify-self: center;
+      }
+
+      .site-header .copyright {
+        justify-self: end;
+        white-space: nowrap;
+      }
+
+      .portfolio {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 100svh;
+        padding: 8rem var(--page-gutter) 7rem;
+        isolation: isolate;
+      }
+
+      .preview-stage {
+        position: absolute;
+        z-index: -1;
+        inset: 50% 0 auto;
+        height: min(57vh, 42rem);
+        transform: translateY(-45%);
+        pointer-events: none;
+      }
+
+      .preview-stage img {
+        position: absolute;
+        display: block;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity .38s ease, transform .65s cubic-bezier(.2, .7, .2, 1);
+        transform: scale(.97);
+      }
+
+      .preview-main {
+        inset: 0 auto auto 0;
+        width: 64%;
+        height: 100%;
+        transform-origin: left center;
+      }
+
+      .preview-secondary {
+        inset: -20% 3% auto auto;
+        width: 25%;
+        height: 92%;
+      }
+
+      .portfolio.is-active .preview-stage img {
+        opacity: .94;
+        transform: scale(1);
+      }
+
+      .work-list {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+      }
+
+      .work-row {
+        display: grid;
+        width: calc(100% - 2.5rem);
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.75fr) minmax(5rem, .42fr);
+        align-items: center;
+        gap: .55rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        cursor: none !important;
+        line-height: .99;
+      }
+
+      .work-category,
+      .work-title,
+      .work-year {
+        transition: color .2s ease, opacity .2s ease, transform .25s ease;
+      }
+
+      .work-category {
+        position: relative;
+        color: var(--muted);
+        font-size: clamp(1.45rem, 3.2vw, 4rem);
+        letter-spacing: -.055em;
+        white-space: nowrap;
+      }
+
+      .work-number {
+        display: inline-block;
+        margin-right: .18em;
+        color: var(--accent);
+      }
+
+      .work-title {
+        position: relative;
+        color: #080808;
+        font-size: clamp(1.5rem, 3.4vw, 4.25rem);
+        letter-spacing: -.055em;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .work-year {
+        position: relative;
+        color: var(--muted);
+        font-size: clamp(1.4rem, 3.1vw, 3.9rem);
+        letter-spacing: -.055em;
+        text-align: right;
+      }
+
+      .work-category::after,
+      .work-title::after,
+      .work-year::after {
+        position: absolute;
+        top: 50%;
+        left: var(--tag-offset, 100%);
+        color: var(--accent);
+        font-size: .72rem;
+        letter-spacing: 0;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(.35rem, -50%);
+        transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+        visibility: hidden;
+        white-space: nowrap;
+      }
+
+      .work-category::after {
+        content: "Category";
+      }
+
+      .work-title::after {
+        content: "Project";
+      }
+
+      .work-year::after {
+        content: "Year";
+      }
+
+      .work-row:hover .work-category::after,
+      .work-row:hover .work-title::after,
+      .work-row:hover .work-year::after,
+      .work-row.is-tagged .work-category::after,
+      .work-row.is-tagged .work-title::after,
+      .work-row.is-tagged .work-year::after,
+      .work-row:focus-visible .work-category::after,
+      .work-row:focus-visible .work-title::after,
+      .work-row:focus-visible .work-year::after {
+        opacity: 1;
+        transform: translate(0, -50%);
+        transition-delay: 0s;
+        visibility: visible;
+      }
+
+      .work-row:hover .work-category,
+      .work-row:focus-visible .work-category,
+      .work-row[aria-pressed="true"] .work-category {
+        color: #777;
+      }
+
+      .work-row:hover .work-title,
+      .work-row:focus-visible .work-title,
+      .work-row[aria-pressed="true"] .work-title {
+        color: #777;
+      }
+
+      .work-row:hover .work-year,
+      .work-row:focus-visible .work-year,
+      .work-row[aria-pressed="true"] .work-year {
+        color: #bdbdbd;
+      }
+
+      .work-row:focus-visible {
+        outline: none;
+      }
+
+      .cursor-dot {
+        position: fixed;
+        z-index: 50;
+        top: 0;
+        left: 0;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background: var(--accent);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+        transition: opacity .2s ease, width .2s ease, height .2s ease;
+        will-change: transform;
+      }
+
+      .cursor-dot.is-visible {
+        opacity: 1;
+      }
+
+      .cursor-dot.is-hovering {
+        width: 3rem;
+        height: 3rem;
+      }
+
+      .site-footer {
+        position: fixed;
+        z-index: 5;
+        inset: auto auto 1rem var(--page-gutter);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        font-size: clamp(.75rem, .9vw, 1rem);
+        line-height: 1.02;
+      }
+
+      .info-panel {
+        position: fixed;
+        z-index: 15;
+        top: 3.75rem;
+        left: 58vw;
+        display: none;
+        width: min(25vw, 430px);
+        max-height: calc(100dvh - 7.5rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: #fff;
+        color: #080808;
+        scrollbar-width: none;
+      }
+
+      body.info-open .info-panel {
+        display: block;
+      }
+
+      .info-panel::-webkit-scrollbar {
+        display: none;
+      }
+
+      .info-panel-scroll {
+        padding: 0 .4rem .75rem;
+      }
+
+      .info-bio p {
+        margin: 0 0 .8rem;
+        font-size: clamp(.68rem, .78vw, .8rem);
+        letter-spacing: -.025em;
+        line-height: 1.12;
+      }
+
+      .info-facts {
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+        margin-top: 1.75rem;
+      }
+
+      .info-fact {
+        display: grid;
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        gap: .6rem;
+      }
+
+      .info-fact h2,
+      .info-fact p {
+        margin: 0;
+        font-size: clamp(.68rem, .78vw, .8rem);
+        letter-spacing: -.025em;
+        line-height: 1.12;
+      }
+
+      .info-fact p + p {
+        margin-top: .08rem;
+      }
+
+      body.playground-mode .work-row:hover .work-title,
+      body.playground-mode .work-row:focus-visible .work-title,
+      body.playground-mode .work-row[aria-pressed="true"] .work-title {
+        transform: skew(-2deg);
+      }
+
+      @media (max-width: 991.98px) {
+        .info-panel {
+          left: 52vw;
+          width: min(42vw, 420px);
+        }
+
+        .work-row {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(4rem, .35fr);
+          gap: .35rem;
+        }
+
+        .work-category {
+          font-size: clamp(1.25rem, 3.4vw, 2.1rem);
+        }
+
+        .work-title {
+          font-size: clamp(1.3rem, 3.6vw, 2.2rem);
+        }
+
+        .work-year {
+          font-size: clamp(1.15rem, 3.2vw, 2rem);
+        }
+
+        .preview-stage {
+          height: min(48vh, 30rem);
+        }
+      }
+
+      @media (max-width: 765px) {
+        :root {
+          --page-gutter: clamp(1rem, 3.1vw, 1.5rem);
+        }
+
+        .info-panel {
+          top: 4rem;
+          right: var(--page-gutter);
+          left: var(--page-gutter);
+          width: auto;
+          max-height: calc(100dvh - 8.5rem);
+        }
+
+        .info-panel-scroll {
+          padding: 0 .25rem .75rem;
+        }
+
+        .info-fact {
+          grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+          gap: .5rem;
+        }
+
+        .site-header {
+          grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+          gap: clamp(.3rem, 1.3vw, .7rem);
+          padding-top: .9rem;
+          font-size: clamp(.68rem, 2.3vw, 1.1rem);
+        }
+
+        .site-header .nav-role {
+          justify-self: center;
+          white-space: nowrap;
+        }
+
+        .site-header .nav-info {
+          justify-self: center;
+        }
+
+        .site-header .nav-playground {
+          justify-self: end;
+        }
+
+        .site-header .copyright {
+          display: none;
+        }
+
+        .portfolio {
+          display: block;
+          min-height: 100svh;
+          padding: 12vh var(--page-gutter) 2rem;
+        }
+
+        .work-list {
+          padding-top: 6vh;
+        }
+
+        .work-row {
+          width: 93%;
+          grid-template-columns: minmax(0, 1fr) auto;
+          grid-template-areas:
+            "category year"
+            "title title";
+          gap: .45rem .5rem;
+          padding: 1rem 0 .25rem;
+          border-bottom: 1px solid #ededed;
+        }
+
+        .work-category::after,
+        .work-title::after,
+        .work-year::after {
+          content: none;
+        }
+
+        .work-category {
+          grid-area: category;
+          font-size: clamp(1rem, 4.1vw, 2rem);
+          letter-spacing: -.045em;
+        }
+
+        .work-title {
+          grid-area: title;
+          overflow: hidden;
+          font-size: clamp(1.7rem, 6.4vw, 3rem);
+          letter-spacing: -.055em;
+          text-align: left;
+          text-overflow: ellipsis;
+        }
+
+        .work-year {
+          grid-area: year;
+          font-size: clamp(.95rem, 3.8vw, 1.9rem);
+        }
+
+        .preview-stage {
+          position: relative;
+          inset: auto;
+          display: none;
+          z-index: 0;
+          width: 100vw;
+          height: min(64vw, 58vh);
+          min-height: 12rem;
+          max-height: 32rem;
+          margin: .65rem 0 2rem calc(-1 * var(--page-gutter));
+          transform: none;
+        }
+
+        .portfolio > .preview-stage {
+          display: none;
+        }
+
+        .work-list > .preview-stage {
+          display: block;
+        }
+
+        .preview-main {
+          width: 68.2%;
+          height: 100%;
+        }
+
+        .preview-secondary {
+          inset: 10% 2.5% auto auto;
+          width: 32%;
+          height: 75%;
+        }
+
+        .portfolio.is-active .preview-stage img {
+          opacity: .95;
+        }
+
+        .site-footer {
+          position: relative;
+          inset: auto;
+          margin: 1rem var(--page-gutter) 1.5rem;
+          font-size: .75rem;
+        }
+
+      }
+
+      @media (hover: none) and (pointer: coarse) {
+        .cursor-dot {
+          display: none;
+        }
+      }
+
+      @media (min-width: 600px) and (max-width: 765px) {
+        .site-header {
+          grid-template-columns: 1.6fr 1.64fr .72fr 1.05fr;
+        }
+
+        .site-header .nav-role {
+          justify-self: start;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: .01ms !important;
+        }
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        html,
+        body * {
+          cursor: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header" aria-label="Main navigation">
+      <a href="#" class="nav-name">Sofia Bartolazzi</a>
+      <span class="nav-role">Graphic Designer</span>
+      <button class="nav-info" type="button" aria-expanded="false" aria-controls="info-panel">Info</button>
+      <button class="nav-playground" type="button" aria-pressed="false">Playground</button>
+      <span class="copyright">© 2026</span>
+    </header>
+
+    <main class="portfolio" id="work">
+      <div class="preview-stage" aria-hidden="true">
+        <img class="preview-main" alt="">
+        <img class="preview-secondary" alt="">
+      </div>
+      <section class="work-list" aria-label="Selected projects">
+        <button class="work-row" type="button" aria-pressed="false" aria-label="Exhibition Design, Anteprima2, 2026" data-project="0">
+          <span class="work-category"><span class="work-number">01</span>Exhibition Design</span>
+          <span class="work-title">Anteprima2</span>
+          <span class="work-year">2026</span>
+        </button>
+        <button class="work-row" type="button" aria-pressed="false" aria-label="Brand Identity, Tool, 2026" data-project="1">
+          <span class="work-category"><span class="work-number">02</span>Brand Identity</span>
+          <span class="work-title">Tool</span>
+          <span class="work-year">2026</span>
+        </button>
+        <button class="work-row" type="button" aria-pressed="false" aria-label="Art Direction, Temporary Diva, 2026" data-project="2">
+          <span class="work-category"><span class="work-number">03</span>Art Direction</span>
+          <span class="work-title">Temporary Diva</span>
+          <span class="work-year">2026</span>
+        </button>
+        <button class="work-row" type="button" aria-pressed="false" aria-label="Album Artwork, Tales from Pianura Padana, 2026" data-project="3">
+          <span class="work-category"><span class="work-number">04</span>Album Artwork</span>
+          <span class="work-title">Tales from Pianura Padana</span>
+          <span class="work-year">2026</span>
+        </button>
+        <button class="work-row" type="button" aria-pressed="false" aria-label="Editorial, RGB Color Archive, 2025" data-project="4">
+          <span class="work-category"><span class="work-number">05</span>Editorial</span>
+          <span class="work-title">RGB Color Archive</span>
+          <span class="work-year">2025</span>
+        </button>
+        <button class="work-row" type="button" aria-pressed="false" aria-label="Motion Design, CTRL+C[reativity], 2025" data-project="5">
+          <span class="work-category"><span class="work-number">06</span>Motion Design</span>
+          <span class="work-title">CTRL+C[reativity]</span>
+          <span class="work-year">2025</span>
+        </button>
+        <button class="work-row" type="button" aria-pressed="false" aria-label="Type Design, New Circle Club, 2024" data-project="6">
+          <span class="work-category"><span class="work-number">07</span>Type Design</span>
+          <span class="work-title">New Circle Club</span>
+          <span class="work-year">2024</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a href="mailto:" aria-label="Send an email">Email</a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram</a>
+    </footer>
+
+    <span class="cursor-dot" aria-hidden="true"></span>
+
+    <aside class="info-panel" id="info-panel" aria-label="Information about Sofia Bartolazzi" aria-hidden="true" inert>
+      <div class="info-panel-scroll">
+        <div class="info-bio">
+          <p>I am a graphic designer interested in the relationship between visual identity, editorial design and digital experiences. This placeholder will introduce my background, the places and people that have shaped my practice, and the ideas that guide my work. It will also describe the references I return to and the subjects I would like to explore through future collaborations.</p>
+          <p>My work brings research, clear ideas and careful execution together. I enjoy moving between formats, shaping a visual language that responds to each project and keeps its message clear, direct and memorable. I am interested in how a consistent visual language can make complex ideas accessible and create a sense of recognition across different contexts.</p>
+          <p>Each collaboration begins by understanding its context: the people, the subject and the way the work will be experienced. From there, I develop a visual direction and follow it through to the final details, from the first conversations to the finished work.</p>
+          <p>This space will be updated with selected experience, collaborations and current projects. For now, this placeholder stands in for a fuller description of my approach and the kind of work I would like to make.</p>
+        </div>
+        <div class="info-facts">
+          <section class="info-fact">
+            <h2>Services</h2>
+            <div>
+              <p>Art direction</p>
+              <p>Brand identity</p>
+              <p>Exhibition design</p>
+              <p>Web design</p>
+              <p>Editorial design</p>
+              <p>Digital projects</p>
+            </div>
+          </section>
+          <section class="info-fact">
+            <h2>Past jobs</h2>
+            <div>
+              <p>[Studio name], [city]</p>
+              <p>[Role or position], [dates]</p>
+            </div>
+          </section>
+          <section class="info-fact">
+            <h2>I also worked with</h2>
+            <div>
+              <p>[Client or studio]</p>
+              <p>[Publisher or cultural project]</p>
+              <p>[Brand or organization]</p>
+              <p>[Additional collaborators]</p>
+              <p>[Independent projects]</p>
+              <p>[Creative community]</p>
+              <p>[More collaborations]</p>
+              <p>[More projects]</p>
+              <p>[More partners]</p>
+              <p>[More names]</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <script>
+      const projects = [
+        ["jpg2/web/main_bookshop.jpg", "jpg2/web/detail_catalogue.jpg"],
+        ["jpg2/web/main_tool.jpg", "jpg2/web/detail_tool.jpg"],
+        ["jpg2/web/main_temporary_diva.jpg", "jpg2/web/detail_temporary_diva.jpg"],
+        ["jpg2/web/main_album_artwork.jpg", "jpg2/web/detail_album_artwork.jpg"],
+        ["jpg2/web/main_rgb.jpg", "jpg2/web/detail_rgb.jpg"],
+        ["jpg2/web/main_motion.jpg", "jpg2/web/detail_motion.jpg"],
+        ["jpg2/web/main_type_design.jpg", "jpg2/web/detail_type_design.jpg"]
+      ];
+
+      const preloadedProjects = new Set();
+      const portfolio = document.querySelector(".portfolio");
+      const workList = document.querySelector(".work-list");
+      const rows = [...document.querySelectorAll(".work-row")];
+      const previewStage = document.querySelector(".preview-stage");
+      const mainImage = document.querySelector(".preview-main");
+      const secondaryImage = document.querySelector(".preview-secondary");
+      const cursorDots = [...document.querySelectorAll(".cursor-dot")];
+      const infoPanel = document.querySelector(".info-panel");
+      const infoButton = document.querySelector(".nav-info");
+      const playgroundColors = ["#e600c5", "#ff4d00", "#B0DB43", "#0AFFED"];
+      let activeProjectIndex = -1;
+      let nextProjectToPreload = 1;
+      let playgroundColorIndex = 0;
+      let cursorX = 0;
+      let cursorY = 0;
+      let cursorFrame = 0;
+
+      function preloadProject(index) {
+        if (preloadedProjects.has(index)) return;
+
+        projects[index].forEach((source) => {
+          const image = new Image();
+          image.decoding = "async";
+          image.fetchPriority = index === 0 ? "high" : "low";
+          image.src = source;
+        });
+        preloadedProjects.add(index);
+      }
+
+      function preloadNextProject() {
+        if (nextProjectToPreload >= projects.length) return;
+        preloadProject(nextProjectToPreload++);
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(preloadNextProject, { timeout: 1500 });
+        } else {
+          setTimeout(preloadNextProject, 250);
+        }
+      }
+
+      function positionRowTags(row) {
+        [".work-category", ".work-title", ".work-year"].forEach((selector) => {
+          const element = row.querySelector(selector);
+          const textRange = document.createRange();
+          textRange.selectNodeContents(element);
+          const textBounds = textRange.getBoundingClientRect();
+          const elementBounds = element.getBoundingClientRect();
+          element.style.setProperty(
+            "--tag-offset",
+            `${textBounds.right - elementBounds.left + 8}px`
+          );
+        });
+      }
+
+      function isMobileLayout() {
+        return window.matchMedia("(max-width: 765px)").matches;
+      }
+
+      function positionPreviewStage(row) {
+        if (isMobileLayout() && row) {
+          row.insertAdjacentElement("afterend", previewStage);
+        } else {
+          portfolio.insertBefore(previewStage, workList);
+        }
+      }
+
+      preloadProject(0);
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(preloadNextProject, { timeout: 1500 });
+      } else {
+        window.addEventListener("load", () => setTimeout(preloadNextProject, 250), { once: true });
+      }
+
+      function activateProject(row) {
+        const projectIndex = Number(row.dataset.project);
+        positionRowTags(row);
+        positionPreviewStage(row);
+        if (projectIndex !== activeProjectIndex) {
+          const [mainSrc, secondarySrc] = projects[projectIndex];
+          preloadProject(projectIndex);
+          mainImage.src = mainSrc;
+          secondaryImage.src = secondarySrc;
+          activeProjectIndex = projectIndex;
+        }
+        portfolio.classList.add("is-active");
+        rows.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === row));
+          item.classList.toggle("is-tagged", item === row);
+        });
+      }
+
+      function clearProject() {
+        portfolio.classList.remove("is-active");
+        positionPreviewStage(null);
+        rows.forEach((item) => {
+          item.setAttribute("aria-pressed", "false");
+          item.classList.remove("is-tagged");
+        });
+      }
+
+      rows.forEach((row) => {
+        row.addEventListener("pointerenter", () => {
+          if (!isMobileLayout()) activateProject(row);
+        });
+        row.addEventListener("pointerleave", (event) => {
+          if (isMobileLayout() || event.pointerType === "touch" || row.matches(":focus-visible")) return;
+          const nextRow = event.relatedTarget instanceof Element
+            ? event.relatedTarget.closest(".work-row")
+            : null;
+          if (!nextRow) clearProject();
+        });
+        row.addEventListener("focus", () => {
+          if (!isMobileLayout()) activateProject(row);
+        });
+        row.addEventListener("click", (event) => {
+          if (isMobileLayout() && event.detail !== 0) {
+            if (row.getAttribute("aria-pressed") === "true") {
+              clearProject();
+            } else {
+              activateProject(row);
+            }
+          } else {
+            activateProject(row);
+          }
+        });
+      });
+
+      portfolio.addEventListener("pointerleave", (event) => {
+        if (!isMobileLayout() && event.pointerType !== "touch") clearProject();
+      });
+      portfolio.addEventListener("focusout", (event) => {
+        if (!isMobileLayout() && !portfolio.contains(event.relatedTarget)) clearProject();
+      });
+      window.addEventListener("resize", () => {
+        const activeRow = rows.find((row) =>
+          row.getAttribute("aria-pressed") === "true" || row.matches(":hover")
+        );
+        if (activeRow) {
+          positionRowTags(activeRow);
+          positionPreviewStage(activeRow);
+        }
+      });
+
+      document.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") return;
+        cursorX = event.clientX;
+        cursorY = event.clientY;
+        if (!cursorFrame) {
+          cursorFrame = requestAnimationFrame(() => {
+            cursorDots.forEach((dot) => {
+              dot.style.transform =
+                `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+            });
+            cursorFrame = 0;
+          });
+        }
+        cursorDots.forEach((dot) => dot.classList.add("is-visible"));
+      });
+
+      document.documentElement.addEventListener("pointerleave", () => {
+        cursorDots.forEach((dot) => dot.classList.remove("is-visible"));
+      });
+      window.addEventListener("blur", () => {
+        cursorDots.forEach((dot) => dot.classList.remove("is-visible"));
+      });
+      rows.forEach((row) => {
+        row.addEventListener("pointerenter", () => {
+          cursorDots.forEach((dot) => dot.classList.add("is-hovering"));
+        });
+        row.addEventListener("pointerleave", () => {
+          cursorDots.forEach((dot) => dot.classList.remove("is-hovering"));
+        });
+      });
+
+      function setInfoPanelOpen(isOpen) {
+        document.body.classList.toggle("info-open", isOpen);
+        infoPanel.setAttribute("aria-hidden", String(!isOpen));
+        infoPanel.inert = !isOpen;
+        infoButton.setAttribute("aria-expanded", String(isOpen));
+
+        if (isOpen) {
+          clearProject();
+          infoPanel.scrollTop = 0;
+        }
+      }
+
+      infoButton.addEventListener("click", () => {
+        setInfoPanelOpen(!document.body.classList.contains("info-open"));
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && document.body.classList.contains("info-open")) {
+          setInfoPanelOpen(false);
+        }
+      });
+
+      document.querySelector(".nav-playground").addEventListener("click", (event) => {
+        playgroundColorIndex = (playgroundColorIndex + 1) % playgroundColors.length;
+        const isActive = playgroundColorIndex !== 0;
+        document.documentElement.style.setProperty("--accent", playgroundColors[playgroundColorIndex]);
+        document.body.classList.toggle("playground-mode", isActive);
+        event.currentTarget.setAttribute("aria-pressed", String(isActive));
+      });
+    </script>
+  </body>
+</html>
